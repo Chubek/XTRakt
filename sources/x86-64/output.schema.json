@@ -1,0 +1,305 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/schemas/x86-64-instructions.schema.json",
+  "title": "x86-64 Instruction Dataset",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema_version",
+    "source_file",
+    "generated_at",
+    "instruction_count",
+    "instructions"
+  ],
+  "properties": {
+    "$schema_version": {
+      "type": "string"
+    },
+    "source_file": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "instruction_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "instructions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/instruction"
+      }
+    }
+  },
+  "$defs": {
+    "instruction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mnemonic",
+        "title",
+        "forms",
+        "opcodes",
+        "operands",
+        "encoding",
+        "prefixes",
+        "modes",
+        "flags",
+        "exceptions",
+        "notes",
+        "raw_text"
+      ],
+      "properties": {
+        "mnemonic": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]{1,15}$"
+        },
+        "title": {
+          "type": "string"
+        },
+        "summary": {
+          "type": ["string", "null"]
+        },
+        "forms": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/form"
+          }
+        },
+        "opcodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/opcode"
+          }
+        },
+        "operands": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/operand"
+          }
+        },
+        "encoding": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/encodingEntry"
+          }
+        },
+        "prefixes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "properties": {
+            "rex": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "vex": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "evex": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "xop": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "legacy": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          }
+        },
+        "modes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["64bit", "compat", "protected", "real", "v8086"]
+          }
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/flagEntry"
+          }
+        },
+        "exceptions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exceptionEntry"
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "raw_text": {
+          "type": "string"
+        }
+      }
+    },
+    "form": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "syntax",
+        "mnemonic",
+        "operands"
+      ],
+      "properties": {
+        "syntax": {
+          "type": "string"
+        },
+        "mnemonic": {
+          "type": "string"
+        },
+        "operand_text": {
+          "type": ["string", "null"]
+        },
+        "operands": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/operand"
+          }
+        }
+      }
+    },
+    "operand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "role",
+        "kind"
+      ],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["explicit", "implicit"]
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["register", "memory", "immediate", "relative", "moffs", "unknown"]
+        },
+        "size": {
+          "type": ["integer", "null"],
+          "enum": [null, 8, 16, 32, 64, 80, 128, 256, 512]
+        }
+      }
+    },
+    "opcode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "bytes",
+        "opcode_map"
+      ],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "bytes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9A-F]{2}$|^0F$|^38$|^3A$"
+          }
+        },
+        "opcode_map": {
+          "type": "string",
+          "enum": ["primary", "0F", "0F38", "0F3A"]
+        },
+        "modrm_extension": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "string",
+            "pattern": "^/[0-7]$"
+          }
+        },
+        "immediates": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "string",
+            "enum": ["ib", "iw", "id", "io", "cb", "cw", "cd", "cp", "co", "ct"]
+          }
+        }
+      }
+    },
+    "encodingEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text"],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "has_modrm": {
+          "type": "boolean"
+        },
+        "has_sib": {
+          "type": "boolean"
+        },
+        "has_immediate": {
+          "type": "boolean"
+        },
+        "has_vex_vvvv": {
+          "type": "boolean"
+        },
+        "encoding_tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["RM", "MR", "MI", "OI", "ZO"]
+          }
+        }
+      }
+    },
+    "flagEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "flags"],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["CF", "PF", "AF", "ZF", "SF", "OF", "DF", "IF", "TF", "RF", "NT", "AC", "ID"]
+          }
+        }
+      }
+    },
+    "exceptionEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "types"],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["#UD", "#GP", "#PF", "#NM", "#DE", "#SS", "#AC", "#DB", "#BP", "#MF", "#XM", "#XF", "#TS", "#NP"]
+          }
+        }
+      }
+    }
+  }
+}
